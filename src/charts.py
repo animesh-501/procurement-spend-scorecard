@@ -154,3 +154,47 @@ def make_all(t, card, items, vl):
     item_excess(items)
     freight(t["freight_by_mode"])
     landed_vs_price(vl)
+
+
+def award_scenario(sens, vendors, scope_excess):
+    """Left: saving from re-awarding volume under each rule. Right: who gains and loses volume."""
+    fig, (ax, bx) = plt.subplots(1, 2, figsize=(11, 4.2), gridspec_kw={"width_ratios": [1, 1.15]})
+
+    pick = [("hindsight", 0.6, 2.0, "Same-year prices, caps on"), ("hindsight", 1.0, float("inf"), "Same-year prices, no caps"),
+            ("forward", 0.6, 2.0, "Last year's prices, caps on"), ("forward", 1.0, float("inf"), "Last year's prices, no caps")]
+    s = sens[sens.min_price_lines.eq(2) & sens.on_time_min.eq(0.95)]
+    vals = [s[(s["mode"] == m) & (s.share_cap == sc) & (s.growth_cap == g)].saving_usd.iloc[0] / 1e6 for m, sc, g, _ in pick]
+    colors = [ACCENT, LIGHT, ACCENT, LIGHT]
+    y = list(range(len(pick)))[::-1]
+    ax.barh(y, vals, color=colors, height=0.6)
+    ax.set_axisbelow(True)
+    for yi, v in zip(y, vals):
+        inside = v > 0.75 * scope_excess / 1e6
+        ax.text(v - 0.25 if inside else v + 0.25, yi, f"${v:.1f}M", va="center", ha="right" if inside else "left",
+                fontsize=9, color="white" if inside else INK)
+    ax.axvline(scope_excess / 1e6, color=MUTED, ls="--", lw=1)
+    ax.text(scope_excess / 1e6, len(pick) - 0.45, f"excess in these items ${scope_excess / 1e6:.1f}M ",
+            ha="right", va="bottom", fontsize=8.5, color=MUTED)
+    ax.set_yticks(y)
+    ax.set_yticklabels([p[3] for p in pick], fontsize=9)
+    ax.set_xlim(0, scope_excess / 1e6 * 1.12)
+    ax.set_ylim(-0.6, len(pick) - 0.1)
+    ax.set_xlabel("Saving on landed cost, $ millions")
+    ax.set_title("Saving from moving volume to the\ncheapest vendor that is 95%+ on time")
+    ax.grid(axis="y", visible=False)
+
+    v = vendors[vendors.change_usd.abs() > 0.5e6].sort_values("change_usd")
+    yv = range(len(v))
+    bx.barh(yv, v.change_usd / 1e6, color=[TIER_COLORS.get(t, LIGHT) for t in v.tier], height=0.6)
+    bx.set_axisbelow(True)
+    bx.axvline(0, color=MUTED, lw=0.8)
+    bx.set_yticks(list(yv))
+    bx.set_yticklabels([short_name(n) for n in v.vendor], fontsize=9)
+    bx.set_xlabel("Change in landed spend, $ millions (same-year prices, caps on)")
+    gainers = ", ".join(short_name(n).split()[0].title() for n in v[v.change_usd > 0].sort_values("change_usd", ascending=False).vendor.head(3))
+    bx.set_title(f"Volume moves from the late and the\nexpensive to {gainers}")
+    bx.grid(axis="y", visible=False)
+    handles = [plt.Rectangle((0, 0), 1, 1, color=TIER_COLORS[t]) for t in ["Preferred", "Fix delivery", "Fix price"]]
+    bx.legend(handles, ["Preferred", "Fix delivery", "Fix price"], loc="lower right", fontsize=8.5, title="Scorecard tier",
+              title_fontsize=8.5)
+    _save(fig, "07_award_scenario.png")

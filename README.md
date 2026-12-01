@@ -17,6 +17,7 @@
 | **Delivery risk** | The 2 largest suppliers (44% of direct spend) delivered only **86–87%** of lines on time |
 | **Concentration** | Top 5 vendors = **73%** of direct spend |
 | **Benchmark supplier** | Mylan: **11% below** median price *and* 99.4% on time, on $72M of spend |
+| **Re-award** | Moving multi-vendor volume to the cheapest vendor that's 95%+ on time, capped at 60% per vendor, saves **$5.0M** at same-year prices and **$0.5M** when decided on last year's prices ([details](#re-awarding-volume)) |
 | **Planning (PFEP)** | 33 items carry 98% of spend and need stock. In a replay of the following year, planning on booked country orders shipped **99%** of demand from stock, against 69–78% with fixed safety stock ([details](#plan-for-every-part)) |
 
 ![Supplier scorecard](charts/03_supplier_scorecard.png)
@@ -26,6 +27,7 @@
 2. **Put the "Fix delivery" vendors on a delivery performance plan.** Orgenics, Aurobindo and Cipla price at or near the median, but 13–14% of their lines arrive late. Aurobindo and Cipla average 36 and 41 days late when they miss. With 52% of scorecard spend between them, this is the biggest service risk.
 3. **Use Mylan's terms as the reference when negotiating.** It's the only large supplier that is both cheaper than benchmark and reliably on time.
 4. **Benchmark on landed cost.** Adding freight and insurance raises the total to $38M, and every supplier stays in the same tier. The price conversations above still hold once delivery costs are counted. An earlier benchmark that compared only purchases under the same delivery terms gave $24M. Most of that drop came from how it was built, so I've stopped using it as a floor (see [Landed cost](#landed-cost)).
+5. **Re-award on current quotes, and expect negotiation to do most of the work.** Only $15.6M of the $38M sits in items that had a second direct vendor that year. Shifting that volume to the cheapest reliable vendor saves $5.0M under sensible caps, about half of it on Efavirenz. Decided on last year's prices it saves $0.5M, because last year's cheapest vendor was still the cheapest only 61% of the time (see [Re-awarding volume](#re-awarding-volume)).
 
 ---
 
@@ -98,6 +100,45 @@ Landed cost handles delivery terms directly, by adding the freight each line act
 
 ---
 
+## Re-awarding volume
+
+The excess says how much was paid above the median. The award question is different: if each item's volume had gone to the cheapest vendor that also delivers on time, what would it have cost? I ran this on landed cost per pack, at the prices each vendor actually charged.
+
+**Where the $38M can move.** Volume can only be re-awarded when another direct vendor was supplying the same item that year ([`outputs/award_excess_split.csv`](outputs/award_excess_split.csv)):
+
+| Where the landed excess sits | Excess | Share |
+|---|---|---|
+| Lines shipped from regional warehouses (internal transfers, no vendor to switch) | $16.7M | 44% |
+| Direct, item bought from 2+ vendors that year | $15.6M | 41% |
+| Direct, only one vendor that year | $5.7M | 15% |
+
+That leaves 199 item-years (76 items, $404M landed) in scope.
+
+**The rule** (`sql/07_award_scenario.sql`, `src/award.py`), for each item and year:
+- A vendor can receive extra volume if it was on time on 95%+ of its direct lines (20+ lines of record, the scorecard bar) and has 2+ lines of that item behind its price.
+- It can grow to 60% of the item's volume at most, so a second source stays in place, and to no more than double what it already supplied. A vendor already above 60% isn't cut back to it.
+- Volume fills from the cheapest price up, each vendor to its cap. Every other vendor can keep up to what it had and can't grow. This gives the lowest-cost split within the caps (checked against a linear programming solver).
+
+I ran it two ways. **Same-year** picks vendors on that year's prices and delivery record, which is hindsight and so the most the rule could have saved. **Last year's prices** picks on the previous year's price and the delivery record up to then, and pays this year's actual prices. Spend with vendors that had no price last year (19% of it) stays where it was.
+
+![Award scenario](charts/07_award_scenario.png)
+
+| Caps | Same-year prices | Last year's prices |
+|---|---|---|
+| 60% share, 2x growth (base) | **$5.0M** (1.2% of $404M) | **$0.5M** (0.1%) |
+| 60% share, no growth cap | $8.5M | $2.8M |
+| No share cap, 2x growth | $7.1M | $1.0M |
+| No caps | $13.8M | $4.8M |
+
+- **Same-year, base caps:** 7% of the spend moves, in 85 of the 199 item-years. Hetero gains $9.3M of spend, Mylan $2.6M and Emcure $1.5M. Aurobindo loses $12.3M, and S. Buys, Cipla and AbbVie lose $1.4–2.3M each. Efavirenz 600mg is 47% of the saving; its 2009 buy alone saves $1.3M (39%) by moving half the volume to Hetero. Volume-weighted on-time rises slightly, from 91.8% to 92.2%.
+- 42 item-years ($127M) had no vendor that passed the delivery bar, so nothing moves there. Lowering the bar to 90% changes nothing, because every scored vendor below 95% is also below 87%.
+- **Last year's prices:** the saving drops to $0.5M. 35 item-years gain $0.8M and 8 lose $0.3M; the worst is Nevirapine in 2011, -$0.2M after moving volume to Strides. In the 80 item-years where 2+ vendors had a price in both years, last year's cheapest vendor was still the cheapest in 61% of them (67% by value).
+- Requiring 1 or 3 lines behind a price instead of 2 gives $5.6M or $3.8M same-year, and about $0.5M on last year's prices.
+
+Re-awarding is worth doing on items like Efavirenz, where a cheaper on-time vendor was already supplying the item. As a savings plan it is smaller than the excess suggests, and it needs current tender quotes because a year-old price list picks the wrong vendor often. Item and vendor detail are in [`outputs/award_by_item.csv`](outputs/award_by_item.csv) and [`outputs/award_by_vendor.csv`](outputs/award_by_vendor.csv), and every cap combination is in [`outputs/award_sensitivity.csv`](outputs/award_sensitivity.csv).
+
+---
+
 ## Freight
 
 ![Freight by mode](charts/05_freight_by_mode.png)
@@ -126,6 +167,7 @@ The spend analysis looks back at what was paid. [`pfep/`](pfep/README.md) uses t
 - **Direct vs. warehouse:** 52% of lines ship from regional warehouses. Those are internal transfers with no external vendor, so the scorecard covers direct purchases only. Warehouse lines were on time 83% of the time versus 95% for direct, which is worth its own look.
 - Freight is a number on 60% of lines. The rest say "included in commodity cost", "invoiced separately" or point to another shipment. The freight-by-mode figures use numeric lines only. Landed cost uses the rules in [Landed cost](#landed-cost), and only "invoiced separately" lines are estimated.
 - Price differences can also reflect order size, shelf life or urgency, which the data doesn't capture. Treat the excess as a starting point for negotiation.
+- The award scenario assumes a vendor keeps its price on up to twice its volume. Vendor capacity, product registration in each country and contract terms aren't in the data.
 
 ---
 
@@ -147,14 +189,18 @@ sql/
   04_price_variance.sql      item-year median benchmarks, excess per line and per item
   05_vendor_scorecard.sql    price index, on-time, lead time, freight per vendor; freight by mode
   06_landed_cost.sql         freight and insurance per line, landed benchmark, landed index per vendor
+  07_award_scenario.sql      landed price per item, year and vendor; delivery record to date and last year's price
 src/
   data.py                    loads the CSV into DuckDB, runs the SQL
   scorecard.py               tier rules
   landed.py                  landed vs price index, benchmark comparison, same-terms gap
+  award.py                   award / consolidation scenario, caps, sensitivity
   charts.py
 outputs/
   summary.csv  supplier_scorecard.csv  scorecard_tiers.csv  item_opportunity.csv
   vendor_pareto.csv  spend_by_year.csv  freight_by_mode.csv  price_variance_by_line.csv
   landed_cost_by_vendor.csv  benchmark_comparison.csv  same_terms_gap.csv
+  award_summary.csv  award_excess_split.csv  award_by_item.csv  award_by_vendor.csv
+  award_sensitivity.csv  award_forward_by_year.csv
 pfep/                        Plan for Every Part and MRP (own SQL, src, outputs, charts; see pfep/README.md)
 ```

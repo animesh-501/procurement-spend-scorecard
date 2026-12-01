@@ -149,4 +149,104 @@ excess_landed_seller_terms_no_freight_usd         37375927.409726
 scorecard_vendors_changing_tier_on_landed_cost                  0
 fix_price_excess_landed_usd                       11096280.292676
 
+Where the landed excess sits
+                                         where  lines   landed_usd  landed_excess_usd  share_of_excess
+From regional warehouse (no vendor to switch)   5283 1.119389e+09       16677138.513            0.439
+Direct, item bought from 2+ vendors that year   2778 3.985208e+08       15594116.594            0.411
+                 Direct, one vendor that year   1550 1.546936e+08        5683084.651            0.150
+
+Award scenario (60% share cap, 2x growth cap)
+ hindsight_item_years                              199.0000
+hindsight_items                                    76.0000
+hindsight_landed_in_scope_usd             403,713,647.2335
+hindsight_saving_usd                        5,036,614.6032
+hindsight_saving_pct                                0.0125
+hindsight_volume_moved_usd                 27,951,356.6350
+hindsight_volume_moved_pct                          0.0701
+hindsight_item_years_with_saving                   85.0000
+hindsight_on_time_weighted_before                   0.9179
+hindsight_on_time_weighted_after                    0.9215
+forward_item_years                                199.0000
+forward_items                                      76.0000
+forward_landed_in_scope_usd               403,713,647.2335
+forward_saving_usd                            480,149.0726
+forward_saving_pct                                  0.0012
+forward_volume_moved_usd                   10,755,611.8991
+forward_volume_moved_pct                            0.0267
+forward_item_years_with_saving                     35.0000
+forward_on_time_weighted_before                     0.9179
+forward_on_time_weighted_after                      0.9183
+price_rank_item_years_compared                     80.0000
+price_rank_same_cheapest_share                      0.6125
+price_rank_same_cheapest_share_by_value             0.6742
+landed_excess_in_award_scope_usd           15,594,116.5941
+
+Award sensitivity
+      mode  share_cap  growth_cap  min_price_lines  on_time_min      saving_usd  saving_pct  volume_moved_pct
+hindsight     0.5000      1.5000                2       0.9500  3,219,784.5906      0.0080            0.0383
+hindsight     0.5000      2.0000                2       0.9500  4,164,800.9334      0.0103            0.0595
+hindsight     0.5000      3.0000                2       0.9500  4,887,119.7275      0.0121            0.0781
+hindsight     0.5000         inf                2       0.9500  7,206,405.4496      0.0179            0.1091
+hindsight     0.6000      1.5000                2       0.9500  3,692,940.6708      0.0091            0.0443
+hindsight     0.6000      2.0000                2       0.9500  5,036,614.6032      0.0125            0.0701
+hindsight     0.6000      3.0000                2       0.9500  5,630,038.1453      0.0139            0.0948
+hindsight     0.6000         inf                2       0.9500  8,466,245.5717      0.0210            0.1337
+hindsight     0.8000      1.5000                2       0.9500  4,218,910.6461      0.0105            0.0624
+hindsight     0.8000      2.0000                2       0.9500  5,850,932.5873      0.0145            0.0924
+hindsight     0.8000      3.0000                2       0.9500  6,844,364.0861      0.0170            0.1335
+hindsight     0.8000         inf                2       0.9500 10,837,500.8382      0.0268            0.1964
+hindsight     1.0000      1.5000                2       0.9500  5,205,198.8247      0.0129            0.0730
+hindsight     1.0000      2.0000                2       0.9500  7,080,192.2377      0.0175            0.1155
+hindsight     1.0000      3.0000                2       0.9500  8,419,032.0714      0.0209            0.1692
+hindsight     1.0000         inf                2       0.9500 13,806,230.0608      0.0342            0.2704
+hindsight     0.6000      2.0000                1       0.9500  5,601,137.1016      0.0139            0.0752
+hindsight     0.6000      2.0000                3       0.9500  3,808,977.7082      0.0094            0.0609
+hindsight     0.6000      2.0000                2       0.9000  5,036,614.6032      0.0125            0.0701
+  forward     0.5000      1.5000                2       0.9500    462,522.7444      0.0011            0.0145
+  forward     0.5000      2.0000                2       0.9500    455,825.7168      0.0011            0.0220
+  forward     0.5000      3.0000                2       0.9500    602,769.9395      0.0015            0.0263
+  forward     0.5000         inf                2       0.9500  2,384,974.3727      0.0059            0.0366
+  forward     0.6000      1.5000                2       0.9500    502,472.3525      0.0012            0.0164
+  forward     0.6000      2.0000                2       0.9500    480,149.0726      0.0012            0.0267
+  forward     0.6000      3.0000                2       0.9500    598,499.9186      0.0015            0.0325
+  forward     0.6000         inf                2       0.9500  2,794,691.9411      0.0069            0.0468
+  forward     0.8000      1.5000                2       0.9500    710,516.9732      0.0018            0.0316
+  forward     0.8000      2.0000                2       0.9500    711,492.2071      0.0018            0.0417
+  forward     0.8000      3.0000                2       0.9500    804,053.4343      0.0020            0.0483
+  forward     0.8000         inf                2       0.9500  3,820,992.1809      0.0095            0.0705
+  forward     1.0000      1.5000                2       0.9500    969,195.1445      0.0024            0.0370
+  forward     1.0000      2.0000                2       0.9500  1,037,587.6837      0.0026            0.0518
+  forward     1.0000      3.0000                2       0.9500  1,138,413.0670      0.0028            0.0588
+  forward     1.0000         inf                2       0.9500  4,828,281.9865      0.0120            0.0878
+  forward     0.6000      2.0000                1       0.9500    495,504.7349      0.0012            0.0283
+  forward     0.6000      2.0000                3       0.9500    486,463.6497      0.0012            0.0224
+  forward     0.6000      2.0000                2       0.9000    480,149.0726      0.0012            0.0267
+
+Forward award, saving by year
+  year       landed_usd    saving_usd  saving_pct
+ 2006   2,721,624.5439        0.0000      0.0000
+ 2007   4,731,591.4808    8,829.5077      0.0019
+ 2008  10,682,664.0419       -0.0000     -0.0000
+ 2009  27,992,767.7394   26,173.8683      0.0009
+ 2010  44,871,902.1511   57,975.8868      0.0013
+ 2011 104,446,200.8540 -190,395.4537     -0.0018
+ 2012  44,791,044.8515  -27,826.4433     -0.0006
+ 2013  71,885,153.2756    8,086.1060      0.0001
+ 2014  68,680,220.8575  465,943.7608      0.0068
+ 2015  22,910,477.4376  131,361.8399      0.0057
+
+Vendor volume shift, same-year prices
+                                                vendor                        tier     landed_usd  new_landed_usd      change_usd  change_pct
+                             Aurobindo Pharma Limited                Fix delivery 83,606,891.856  71,302,394.063 -12,304,497.793      -0.147
+                                   S. BUYS WHOLESALER                   Fix price  7,672,217.601   5,409,053.800  -2,263,163.800      -0.295
+                                        CIPLA LIMITED                Fix delivery 35,041,035.196  33,261,033.089  -1,780,002.107      -0.051
+      ABBVIE LOGISTICS (FORMERLY ABBOTT LOGISTICS BV)                   Fix price 22,720,125.012  21,309,820.400  -1,410,304.612      -0.062
+                                      PHARMACY DIRECT                   Fix price    817,483.480     492,169.566    -325,313.914      -0.398
+                    ABBOTT LABORATORIES (PUERTO RICO) Not scored (under 20 lines)    225,379.540           0.000    -225,379.540      -1.000
+                                   MICRO LABS LIMITED                   Preferred  1,653,979.076   1,483,506.774    -170,472.302      -0.103
+                              STRIDES ARCOLAB LIMITED                   Preferred 22,452,465.670  22,624,162.383     171,696.713       0.008
+                           EMCURE PHARMACEUTICALS LTD                   Preferred  5,898,572.343   7,394,653.973   1,496,081.630       0.254
+MYLAN LABORATORIES LTD (FORMERLY MATRIX LABORATORIES)                   Preferred 46,922,001.358  49,520,023.390   2,598,022.033       0.055
+                                  HETERO LABS LIMITED                   Preferred 44,756,935.510  54,033,801.155   9,276,865.645       0.207
+
 Outputs written to outputs and charts

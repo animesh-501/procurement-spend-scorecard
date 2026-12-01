@@ -1,4 +1,5 @@
-"""Run the full analysis: SQL spend cube -> price variance -> supplier scorecard -> landed cost -> charts."""
+"""Run the full analysis: SQL spend cube -> price variance -> supplier scorecard -> landed cost -> charts
+-> award / consolidation scenario."""
 import sys
 from pathlib import Path
 
@@ -6,6 +7,7 @@ sys.path.insert(0, str(Path(__file__).parent / "src"))
 
 import pandas as pd  # noqa: E402
 
+import award  # noqa: E402
 import charts  # noqa: E402
 import data  # noqa: E402
 import landed  # noqa: E402
@@ -88,6 +90,36 @@ def main():
     gap.to_csv(OUT_DIR / "same_terms_gap.csv", index=False)
 
     charts.make_all(t, card, items, vl)
+
+    # Award / consolidation scenario (direct item-years with 2+ vendors, landed cost)
+    base = t["award_base"]
+    split = award.excess_split(lv, base)
+    runs = {m: award.run(base, m) for m in ["hindsight", "forward"]}
+    sens = award.sensitivity(base)
+    by_item = pd.concat([award.item_table(a).assign(mode=m) for m, a in runs.items()])
+    by_vendor = pd.concat([award.vendor_table(a, card).assign(mode=m) for m, a in runs.items()])
+    by_year = award.forward_by_year(runs["forward"])
+    award_summary = {f"{m}_{k}": v for m, a in runs.items() for k, v in award.totals(a).items()}
+    award_summary.update({f"price_rank_{k}": v for k, v in award.price_rank_holds(base).items()})
+    scope_excess = split.loc[split["where"].str.startswith("Direct, item bought"), "landed_excess_usd"].sum()
+    award_summary["landed_excess_in_award_scope_usd"] = scope_excess
+    print("\nWhere the landed excess sits\n", split.round(3).to_string(index=False))
+    print("\nAward scenario (60% share cap, 2x growth cap)\n", pd.Series(award_summary).to_string(float_format=lambda v: f"{v:,.4f}"))
+    print("\nAward sensitivity\n", sens[["mode", "share_cap", "growth_cap", "min_price_lines", "on_time_min",
+                                          "saving_usd", "saving_pct", "volume_moved_pct"]]
+          .to_string(index=False, float_format=lambda v: f"{v:,.4f}"))
+    print("\nForward award, saving by year\n", by_year.to_string(index=False, float_format=lambda v: f"{v:,.4f}"))
+    print("\nVendor volume shift, same-year prices\n",
+          by_vendor[(by_vendor["mode"] == "hindsight") & (by_vendor.change_usd.abs() > 1e5)]
+          [["vendor", "tier", "landed_usd", "new_landed_usd", "change_usd", "change_pct"]]
+          .to_string(index=False, float_format=lambda v: f"{v:,.3f}"))
+    split.to_csv(OUT_DIR / "award_excess_split.csv", index=False)
+    by_item.to_csv(OUT_DIR / "award_by_item.csv", index=False)
+    by_vendor.to_csv(OUT_DIR / "award_by_vendor.csv", index=False)
+    sens.to_csv(OUT_DIR / "award_sensitivity.csv", index=False)
+    by_year.to_csv(OUT_DIR / "award_forward_by_year.csv", index=False)
+    pd.Series(award_summary).to_csv(OUT_DIR / "award_summary.csv", header=["value"])
+    charts.award_scenario(sens, by_vendor[by_vendor["mode"] == "hindsight"], scope_excess)
     print("\nOutputs written to outputs and charts")
 
 
