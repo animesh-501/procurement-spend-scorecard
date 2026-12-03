@@ -6,6 +6,23 @@
 
 `SQL (DuckDB)` `Python` `pandas` `SciPy` `matplotlib`
 
+## Case map
+
+The project is written up as a company case: a global health procurement agency whose head of sourcing asks where it is overpaying, which suppliers need attention, and how much stock clinics need ([chapter 1](case-study/01_company_and_question.md)).
+
+| # | Chapter | Status | Result so far |
+|---|---|---|---|
+| 1 | Company and question | Done | Head of sourcing: renegotiate or fix delivery, re-award volume, how much stock to hold |
+| 2 | Data audit | Done | Freight recorded 4 ways; warehouse lines separated from direct |
+| 3 | What happened | Done | $35–38M paid above each item's median price; top 5 vendors 73% of direct spend |
+| 4 | Why | Done | A few items and suppliers carry the excess; landed cost changes no supplier's tier |
+| 5 | What will happen | Partly there | Lead time 109 days median, ±68; price and lateness forecasts next |
+| 6 | What to do | Done | Supplier tiers; re-award saves $5.0M; MRP on booked orders 99% fill |
+| 7 | What failed | Partly there | Same-terms benchmark retired; on last year's prices re-award saves $0.5M |
+| 8 | Rollout and monitoring | Partly there | Recommendations ranked |
+| 9 | Startup vs big company | To do | |
+| 10 | Dashboard and summary | Partly there | Tableau supplier scorecard pack built, not yet published |
+
 ---
 
 ## Summary
