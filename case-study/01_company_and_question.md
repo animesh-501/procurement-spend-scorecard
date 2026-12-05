@@ -51,12 +51,12 @@ Also in the room:
 
 ## The analyst's question list
 
-The case is worked through in this order. Status as of December 3, 2026.
+The case is worked through in this order. Status as of December 5, 2026.
 
 | # | Question | Status | Where |
 |---|---|---|---|
 | 1 | Who is asking, and what do they decide? | Done | this file |
-| 2 | What is in the data, and what is missing? | Done: value = quantity x price checks, text in number fields, freight recorded 4 ways, direct vs warehouse lines | [`sql/01_quality_checks.sql`](../sql/01_quality_checks.sql), [Landed cost](../README.md#landed-cost) |
+| 2 | What is in the data, and what is missing? | Done: value = quantity x price checks, text in number fields, freight recorded 4 ways, direct vs warehouse lines; outside data listed with a source for each | [`sql/01_quality_checks.sql`](../sql/01_quality_checks.sql), [Landed cost](../README.md#landed-cost), [data plan](02_data_plan.md) |
 | 3 | What happened? Spend, supplier pareto, price variance | Done | [README](../README.md#price-variance) |
 | 4 | Why? | Done: the excess sits in a few items and suppliers (Lopinavir/Ritonavir alone $8M); delivery terms and freight don't explain it | [README](../README.md#landed-cost) |
 | 5 | What will happen? | Partly there: lead-time spread measured for planning. Next: next year's prices and a late-delivery prediction | [PFEP](../pfep/README.md) |

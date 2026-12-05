@@ -13,7 +13,7 @@ The project is written up as a company case: a global health procurement agency 
 | # | Chapter | Status | Result so far |
 |---|---|---|---|
 | 1 | Company and question | Done | Head of sourcing: renegotiate or fix delivery, re-award volume, how much stock to hold |
-| 2 | Data audit | Done | Freight recorded 4 ways; warehouse lines separated from direct |
+| 2 | Data audit | Done | Freight recorded 4 ways; warehouse lines separated from direct. [Data plan](case-study/02_data_plan.md): outside price benchmark (Global Fund), exchange rates and inflation from public data |
 | 3 | What happened | Done | $35–38M paid above each item's median price; top 5 vendors 73% of direct spend |
 | 4 | Why | Done | A few items and suppliers carry the excess; landed cost changes no supplier's tier |
 | 5 | What will happen | Partly there | Lead time 109 days median, ±68; price and lateness forecasts next |
